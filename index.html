@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Rich Text Notepad — a free, private, offline rich-text notepad with tables, notes, and local backup.">
+  <title>Rich Text Notepad</title>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("rtn.settings");
+        var theme = "system";
+        if (raw) {
+          var saved = JSON.parse(raw);
+          theme = saved && saved.theme ? saved.theme : "dark";
+        } else if (localStorage.getItem("rtn.notes.index") || localStorage.getItem("rtn.trash")) {
+          theme = "dark";
+        }
+        var light = theme === "light" || (theme === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
+      } catch (err) { /* keep the default theme */ }
+    })();
+  </script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons-app/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/vendor/quill/quill.snow.css">
+  <link rel="stylesheet" href="assets/vendor/quill-table-better/quill-table-better.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <div id="app" class="app paper-lined margin-line">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-menu" type="button" aria-label="Toggle sidebar" title="Toggle sidebar"></button>
+      <div class="brand"><span class="brand-full">Rich Text Notepad</span><span class="brand-short">Notepad</span></div>
+      <div class="topbar-search">
+        <input class="search-input" id="top-search" type="search" placeholder="Search notes" aria-label="Search notes">
+      </div>
+      <div class="topbar-actions">
+        <button class="btn ghost" id="btn-export" type="button">Export</button>
+        <button class="theme-btn" id="btn-theme" type="button" aria-label="Toggle theme" title="Toggle theme"></button>
+        <button class="icon-btn" id="btn-settings" type="button" aria-label="Settings" title="Settings"></button>
+      </div>
+    </header>
+
+    <header class="tabstrip">
+      <button class="icon-btn" id="btn-menu-tabs" type="button" aria-label="Open sidebar" title="Folders and notes"></button>
+      <div class="tab-list" id="tab-list" role="tablist"></div>
+      <button class="icon-btn" id="btn-new-tab" type="button" aria-label="New note" title="New note"></button>
+      <div class="topbar-actions">
+        <button class="btn ghost" id="btn-export-tabs" type="button">Export</button>
+        <button class="theme-btn" id="btn-theme-tabs" type="button" aria-label="Toggle theme" title="Toggle theme"></button>
+        <button class="icon-btn" id="btn-settings-tabs" type="button" aria-label="Settings"></button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+      <aside class="sidebar" id="sidebar" aria-label="Notes">
+        <div class="sidebar-head">
+          <button class="btn primary" id="btn-new" type="button">+ New note</button>
+          <input class="search-input" id="sidebar-search" type="search" placeholder="Search notes" aria-label="Search notes">
+        </div>
+        <div class="sidebar-scroll">
+          <div class="side-section">
+            <div class="side-label"><span>Folders</span><button class="icon-btn" id="btn-new-folder" type="button" aria-label="New folder" title="New folder"></button></div>
+            <div id="folder-tree"></div>
+          </div>
+          <div class="side-section">
+            <div class="side-label"><span>Tags</span></div>
+            <div id="tag-list"></div>
+          </div>
+          <div class="side-section">
+            <div class="side-label">
+              <span>Notes</span>
+              <select id="note-sort" class="tb-select" aria-label="Sort notes">
+                <option value="updated">Edited</option>
+                <option value="created">Created</option>
+                <option value="title">Title</option>
+              </select>
+            </div>
+            <div id="note-list"></div>
+          </div>
+        </div>
+        <div class="sidebar-foot">
+          <button class="folder-row" id="btn-trash" type="button"><span>Trash</span><span class="folder-count" id="trash-count"></span></button>
+          <button class="btn ghost" id="btn-empty-trash" type="button" style="width:100%;margin-top:4px">Empty Trash</button>
+        </div>
+      </aside>
+      <div class="sidebar-resizer" id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar"></div>
+
+      <section class="main">
+        <div class="conflict-banner" id="conflict-banner" role="alert">
+          <span>This note was changed in another tab.</span>
+          <button class="btn" id="conflict-load" type="button">Load other version</button>
+          <button class="btn" id="conflict-keep" type="button">Keep mine</button>
+          <button class="btn" id="conflict-copy" type="button">Save mine as copy</button>
+        </div>
+        <div class="findbar" id="findbar">
+          <input id="find-input" type="search" placeholder="Find in note" aria-label="Find in note">
+          <span class="find-count" id="find-count">0 / 0</span>
+          <button class="btn" id="find-prev" type="button">Prev</button>
+          <button class="btn" id="find-next" type="button">Next</button>
+          <span id="find-replace-row" class="hidden">
+            <input id="replace-input" type="text" placeholder="Replace" aria-label="Replace">
+            <button class="btn" id="replace-one" type="button">Replace</button>
+            <button class="btn" id="replace-all" type="button">All</button>
+          </span>
+          <button class="icon-btn" id="find-close" type="button" aria-label="Close find"></button>
+        </div>
+        <div class="toolbar-wrap">
+          <div id="quill-toolbar-sink" hidden></div>
+          <div class="toolbar" id="toolbar"></div>
+          <button class="tb-more-phone hidden" id="tb-more-phone" type="button" aria-label="More tools">More</button>
+        </div>
+        <div class="editor-shell" id="editor-shell">
+          <div class="drop-overlay">Drop image to insert</div>
+          <div class="editor-column">
+            <input class="note-title" id="note-title" type="text" placeholder="Untitled" aria-label="Note title" maxlength="160">
+            <div class="note-meta" id="note-meta"></div>
+            <div class="phone-status" id="phone-status"></div>
+            <div id="editor"></div>
+          </div>
+          <button class="table-tools-btn hidden" id="table-tools-btn" type="button">Table tools</button>
+          <button class="filter-pill hidden" id="filter-pill" type="button">Filtered · Clear</button>
+          <div class="img-resizer hidden" id="img-resizer"><span class="handle" id="img-handle"></span></div>
+          <div class="img-toolbar hidden" id="img-toolbar">
+            <button class="btn" id="img-align-left" type="button">Left</button>
+            <button class="btn" id="img-align-center" type="button">Center</button>
+            <button class="btn" id="img-align-right" type="button">Right</button>
+          </div>
+        </div>
+        <footer class="statusbar">
+          <span id="word-count">0 words</span>
+          <span id="char-count">0 characters</span>
+          <span class="save-status" id="save-status" data-state="saved">Saved</span>
+          <span class="grow"></span>
+          <span id="status-folder"></span>
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <div class="dialog-backdrop" id="dialog-backdrop">
+    <div class="dialog" id="dialog" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <aside class="drawer" id="version-drawer" aria-label="Version history">
+    <div class="drawer-head">
+      <strong>Version history</strong>
+      <button class="icon-btn" id="version-close" type="button" aria-label="Close"></button>
+    </div>
+    <div class="drawer-body" id="version-body"></div>
+    <div class="version-preview" id="version-preview"></div>
+    <div class="dialog-actions" style="padding:10px">
+      <button class="btn" id="version-restore-new" type="button">Restore as new note</button>
+      <button class="btn primary" id="version-restore" type="button">Restore</button>
+    </div>
+  </aside>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <div class="print-root" id="print-root"></div>
+  <input id="image-input" type="file" accept="image/*" hidden multiple>
+
+  <script src="assets/vendor/quill/quill.js"></script>
+  <script src="assets/vendor/quill-table-better/quill-table-better.js"></script>
+  <script src="assets/vendor/dompurify/purify.min.js"></script>
+  <script src="assets/vendor/dexie/dexie.min.js"></script>
+  <script src="assets/vendor/fuse/fuse.min.js"></script>
+  <script src="assets/vendor/jszip/jszip.min.js"></script>
+  <script src="assets/vendor/turndown/turndown.js"></script>
+  <script src="assets/vendor/turndown/turndown-plugin-gfm.js"></script>
+
+  <script src="js/icons.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/sanitize.js"></script>
+  <script src="js/images.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/clipboard.js"></script>
+  <script src="js/tableTools.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/folders.js"></script>
+  <script src="js/tags.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/trash.js"></script>
+  <script src="js/versions.js"></script>
+  <script src="js/autosave.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/menus.js"></script>
+  <script src="js/ui/toasts.js"></script>
+  <script src="js/ui/statusbar.js"></script>
+  <script src="js/ui/dialogs.js"></script>
+  <script src="js/ui/sidebar.js"></script>
+  <script src="js/ui/tabs.js"></script>
+  <script src="js/toolbar.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/shortcuts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

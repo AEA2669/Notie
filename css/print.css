@@ -1,0 +1,87 @@
+/* PDF / print: white page, hide app chrome, keep selectable text */
+
+@media print {
+  html, body {
+    background: #fff !important;
+    color: #111 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .topbar,
+  .tabstrip,
+  .sidebar,
+  .sidebar-backdrop,
+  .sidebar-resizer,
+  .toolbar-wrap,
+  .statusbar,
+  .findbar,
+  .conflict-banner,
+  .toast-region,
+  .drawer,
+  .dialog-backdrop,
+  .note-meta,
+  .phone-status,
+  .drop-overlay,
+  .table-tools-btn,
+  .filter-pill,
+  .img-resizer,
+  .img-toolbar,
+  .ql-table-menus-container,
+  .ql-operate-line-container {
+    display: none !important;
+  }
+
+  .app, .workspace, .main, .editor-shell, .editor-column {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .note-title {
+    border: 0;
+    color: #111;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+
+  .ql-editor {
+    color: #111 !important;
+    background: #fff !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .ql-editor::after { content: none !important; }
+
+  .ql-editor a { color: #111; text-decoration: underline; }
+
+  .ql-editor table, .ql-editor td, .ql-editor th {
+    break-inside: avoid;
+  }
+
+  .print-only { display: block !important; }
+}
+
+.print-root {
+  display: none;
+}
+
+body.printing .app { display: none !important; }
+body.printing .print-root {
+  display: block;
+  background: #fff;
+  color: #111;
+  padding: 24px;
+  font-family: var(--font-ui);
+}
+
+body.printing .print-root h1 { font-size: 22px; margin: 0 0 16px; }
+body.printing .print-root img { max-width: 100%; }
+body.printing .print-root table { border-collapse: collapse; }
+body.printing .print-root td,
+body.printing .print-root th { border: 1px solid #ccc; padding: 4px 6px; }

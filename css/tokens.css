@@ -1,0 +1,95 @@
+/* Clean Tonal Workspace tokens — Dark (default) and Light, blue accents */
+
+:root,
+[data-theme="dark"] {
+  --bg-app: #1E1F22;
+  --bg-toolbar: #2A2C30;
+  --bg-sidebar: #232529;
+  --bg-editor: #26282C;
+  --bg-elevated: #31343A;
+  --bg-selected: #2F3B52;
+  --bg-hover: #2C2F34;
+  --border-subtle: #3A3D43;
+  --text-primary: #E4E6EA;
+  --text-secondary: #A0A6B0;
+  --text-muted: #6F7682;
+  --accent: #5AA2FF;
+  --accent-hover: #7DB6FF;
+  --accent-soft: rgba(90, 162, 255, 0.18);
+  --line-rule: #8B93A1;
+  --line-margin: #C47A7E;
+  --status-saved: #4ADE80;
+  --status-saving: #FBBF24;
+  --status-error: #F87171;
+  --callout-info: #5AA2FF;
+  --callout-warn: #FBBF24;
+  --callout-success: #4ADE80;
+  --callout-note: #A0A6B0;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+  --overlay: rgba(0, 0, 0, 0.46);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --focus-ring: 0 0 0 2px var(--accent);
+}
+
+[data-theme="light"] {
+  --bg-app: #F3F5F8;
+  --bg-toolbar: #FFFFFF;
+  --bg-sidebar: #F7F9FC;
+  --bg-editor: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-selected: #E3EEFF;
+  --bg-hover: #EEF2F7;
+  --border-subtle: #DDE2EA;
+  --text-primary: #1B2330;
+  --text-secondary: #5B6675;
+  --text-muted: #8A94A3;
+  --accent: #1F6FEB;
+  --accent-hover: #1858C4;
+  --accent-soft: rgba(31, 111, 235, 0.12);
+  --line-rule: #D6E2F2;
+  --line-margin: #F2C6C6;
+  --status-saved: #15803D;
+  --status-saving: #B45309;
+  --status-error: #DC2626;
+  --callout-info: #1F6FEB;
+  --callout-warn: #B45309;
+  --callout-success: #15803D;
+  --callout-note: #5B6675;
+  --shadow: 0 10px 30px rgba(27, 35, 48, 0.12);
+  --overlay: rgba(27, 35, 48, 0.28);
+  --danger: #DC2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+  --focus-ring: 0 0 0 2px var(--accent);
+}
+
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --topbar-h: 40px;
+  --toolbar-h: 40px;
+  --status-h: 24px;
+  --tabs-h: 36px;
+  --sidebar-w: 280px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --ease: 150ms ease-out;
+  --z-sidebar: 40;
+  --z-toolbar: 30;
+  --z-menu: 60;
+  --z-dialog: 80;
+  --z-toast: 90;
+  --z-banner: 70;
+  --editor-size: 16px;
+  --editor-font: var(--font-ui);
+  --editor-lh: 1.6;
+  --line-step: calc(var(--editor-size) * var(--editor-lh));
+  --zoom: 1;
+  --tab-size: 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ease: 0ms; }
+}

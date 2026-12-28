@@ -1,0 +1,19 @@
+{
+  "name": "Rich Text Notepad",
+  "short_name": "Notepad",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1E1F22",
+  "theme_color": "#1E1F22",
+  "description": "Private offline rich-text notepad with tables, folders, and local backup.",
+  "icons": [
+    {
+      "src": "assets/icons-app/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
